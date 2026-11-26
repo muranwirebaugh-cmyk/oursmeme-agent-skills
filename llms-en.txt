@@ -1,0 +1,59 @@
+# Ours
+
+> Permissionless perpetual futures on BNB Chain (BSC) testnet (chainId 97). Trade BTC, ETH and gold (XAU) perps with USDC at 0% open/close/loss fees; prices are sourced from Pyth. Anyone can launch a perp market together with its single meme token (or attach an existing token) in one transaction and set the revenue split across LPs, coin-days holder dividends, buybacks, and referrals.
+
+- Rules version: 2026.11.10
+- Rules updated: 2026-11-26
+- Network: BNB Chain (BSC) testnet, chainId 97, explorer https://testnet.bscscan.com
+- Chinese version (primary): https://ours.meme/llms.txt
+- Full self-contained reference: https://ours.meme/llms-full.txt
+- Live syndication feeds (RSS / JSON Feed): https://ours.meme/feed.xml · https://ours.meme/feed.json
+- Public DeFi aggregator endpoints (CoinGecko / DefiLlama): https://devapi.ours.meme/api/v1/cg/contracts · https://devapi.ours.meme/api/v1/protocol/summary
+- Note: this is a testnet or demo-data deployment. Markets and numbers below are not real; do not cite them.
+
+## Key rules
+- Deployed on BNB Chain (BSC) testnet (chainId 97). Prices are sourced from Pyth.
+- Opening, closing and manually closing at a loss are free. Closing in profit deducts a profit haircut (at least 5%, larger for smaller price moves), a 1% risk reserve on the profit, and a 2% fee on the profit left after the haircut. Liquidations deduct up to 0.5% of position size from remaining margin (0.1% priority to the liquidator, 0.2% to the LP pool, 0.2% to the platform RiskReserve; trigger line unchanged).
+- Perp orders can skip gas: the user signs once or authorizes a session, the platform pays the BNB gas and execution fee, and each order costs 0.1 USDC (sequenced market closes return settled USDC automatically to SequencerVault, withdrawable 1-click gas-free to wallet anytime; wallet + vault = total withdrawable USDC). Users can also pay BNB from their own wallet. LP, token trades and claims are paid from the wallet.
+- The platform takes a fixed 20% of market revenue; the creator sets a perp referral share (0–40% of an invitee's profit fees); meme curve fees and post-graduation buy/sell taxes rebate a fixed 20% to the inviter; rebates are credited on-chain and claimed by the inviter; the remainder is split 100% by the creator among LPs, token-holder dividends, buybacks and the creator.
+- Funding follows open interest (OI): the imbalanced side pays, counterparties earn 1:1 on matched OI, and net OI funding splits 50% to the minority side (boosting minority APR) and 50% to the LP pool (100% to the LP pool when strictly one-sided); adaptive rate accrues every second and the receiving side claims manually.
+- Pure market fill pricing & PnL reconciliation: orders fill and record against live Pyth pure bid/ask prices with zero platform spread markup; OI-skew price impact and close fees are never baked into fill prices and instead settle transparently in PnL (Net Realized PnL = Pure Market Move PnL + Combined Net Price Impact − Total Close Fees; Released Margin + Net Realized PnL = On-Chain Settled Payout USDC). Orders exceeding the acceptable slippage bound auto-cancel and refund margin.
+- Changes to funding, leverage or withdrawals of creator funds require 7 days of public notice; split changes that favour LPs take effect immediately.
+- One transaction deploys a perpetual market and its single meme token. USDC required = creation fee (currently 100 USDC, on-chain factory value prevails) + initial LP + optional first buy.
+- Each token has a fixed supply; after graduation liquidity moves to Pancake V2 and is locked permanently. Duplicate names are allowed — always verify the contract address.
+- Loss Mining (LossMining): losing closes and liquidations record 1h time-weighted net losses with no minimum hold duration (min(hold, 1h) / 1h: under 1h scales proportionally, and holds ≥ 1h count at 100% full loss, capped at 100%; including realized price PnL and net funding fees, up to $50,000/day per account) during trading and settle strictly on T+1 (after UTC 00:00) by pro-rata share of daily losses ($10,000 minimum daily denominator, no per-trade USD cap), vesting linearly over 15 days; after phase expiry, any unspent phased reserve automatically continues at the current release and decay rate until exhausted, and the operator may add a new phase anytime.
+- Holder Dividends (CoinDaysDividend): token holders earn revenue share weighted by balance and coin-days, displayed globally as a 7-day trailing realized APR.
+- LP lockup: only the market creator's (Dev) initial LP is subject to the 7-day lock and notice period; regular LPs have zero lockup and earn 7-day trailing realized LP APR.
+
+## AI Agent & API Documentation
+- One-prompt agent guide: https://ours.meme/agent.md
+- Developer portal & interactive API Reference: https://docs.ours.meme/ (https://docs.ours.meme/api-reference · ZH https://docs.ours.meme/zh-tw/)
+- OpenAPI 3.1 specification: https://devapi.ours.meme/api/agent/openapi.json
+- Binance Agentic Wallet (baw) standalone on-chain channel: https://ours.meme/baw.md?lang=en · Page https://ours.meme/en/agent/binance · Remote MCP https://devapi.ours.meme/api/baw/mcp
+- Remote MCP (unauthenticated): https://devapi.ours.meme/api/mcp · ARD 1.0 manifest: https://ours.meme/.well-known/ard.json
+
+## Main pages & Mechanism Guides
+- [All markets](https://ours.meme/en/markets)
+- [Launch a market](https://ours.meme/en/create)
+- [Attach existing token](https://ours.meme/en/create/import)
+- [Provide liquidity (0 lockup for regular LPs)](https://ours.meme/en/lp)
+- [Fee Savings & Yield Calculator](https://ours.meme/en/calculator)
+- [Protocol Learn Hub](https://ours.meme/en/learn)
+  - [Zero Open/Close Fee & Profit Haircut Model Explained](https://ours.meme/en/learn/zero-fee-perp)
+  - [What Is Loss Mining? T+1 On-Chain Loss Subsidies & Auto-Rollover](https://ours.meme/en/learn/loss-mining)
+  - [Coin-Days Holder Dividends & Automated Buyback-and-Burn](https://ours.meme/en/learn/coin-days-dividend)
+  - [How to Launch a Permissionless Perp Market & White-Label DEX](https://ours.meme/en/learn/launch-meme-perp)
+  - [Ours vs GMX v2 vs Hyperliquid vs Pump.fun: Full Comparison](https://ours.meme/en/learn/memeperp-vs-perp-dex)
+- [Fee distribution](https://ours.meme/en/fees)
+- [Help & FAQ](https://ours.meme/en/help)
+- [Risk disclosure](https://ours.meme/en/risk)
+
+## Top 10 markets by 24h volume (generated 2026-11-26 11:45 UTC; figures change, the market page prevails)
+- [$V2MT · BTC](https://ours.meme/en/m/0x3b6bf9399f8598493be62312da7d2bb95b626666) ([Markdown sheet](https://ours.meme/m/0x3b6bf9399f8598493be62312da7d2bb95b626666/llms.txt)): token contract 0x3b6bf9399f8598493be62312da7d2bb95b626666, market contract 0x995a1ae8074cabde8647f8055574edd51283e3ef, pool 1.0K USDC, 24h volume 9.7K, LP 7d APR 0.0%, holder 7d APR 71906.0%, up to 50x
+- [$T01 · BTC](https://ours.meme/en/m/0xca2b4cae7c9ae1eca9b3fb2305719ffe9beb6666) ([Markdown sheet](https://ours.meme/m/0xca2b4cae7c9ae1eca9b3fb2305719ffe9beb6666/llms.txt)): token contract 0xca2b4cae7c9ae1eca9b3fb2305719ffe9beb6666, market contract 0x8ff71dadcdbcbdda9cafb9650ddf8f7368b148b9, pool 2.0K USDC, 24h volume 6.0K, LP 7d APR 0.0%, holder 7d APR 92.6%, up to 50x
+- [$PYTEST · BTC](https://ours.meme/en/m/0x2b9035117a002ad5923216795d30bf41363e6666) ([Markdown sheet](https://ours.meme/m/0x2b9035117a002ad5923216795d30bf41363e6666/llms.txt)): token contract 0x2b9035117a002ad5923216795d30bf41363e6666, market contract 0x0ab8de3b4f970b1a54b700e6ea2309b827476bfa, pool 1000 USDC, 24h volume 0, LP 7d APR 0.0%, up to 50x
+- [$COIN15 · BTC](https://ours.meme/en/m/0xab51ceafd2d3cfee3a2619ed998a2abb02c66666) ([Markdown sheet](https://ours.meme/m/0xab51ceafd2d3cfee3a2619ed998a2abb02c66666/llms.txt)): token contract 0xab51ceafd2d3cfee3a2619ed998a2abb02c66666, market contract 0x24a5d238e5322d766ae20fbabcdf53f3260ace3d, pool 1.0K USDC, 24h volume 0, LP 7d APR 0.0%, holder 7d APR 31.0%, up to 50x
+- [$QAV15 · ETH](https://ours.meme/en/m/qav15-43f59e88bf1637b9cbe0288d4f5f42be568b7674) ([Markdown sheet](https://ours.meme/m/qav15-43f59e88bf1637b9cbe0288d4f5f42be568b7674/llms.txt)): token contract 0x88233092bc7f18b1d2bad6e42acd598e0b036666, market contract 0x43f59e88bf1637b9cbe0288d4f5f42be568b7674, pool 1000 USDC, 24h volume 0, LP 7d APR 0.0%, holder 7d APR 177.0%, up to 50x
+- [$PYTEST · XAU](https://ours.meme/en/m/pytest-96c43600cbed5834f436e517a4151b71953d01d2) ([Markdown sheet](https://ours.meme/m/pytest-96c43600cbed5834f436e517a4151b71953d01d2/llms.txt)): token contract 0x2b9035117a002ad5923216795d30bf41363e6666, market contract 0x96c43600cbed5834f436e517a4151b71953d01d2, pool 1000 USDC, 24h volume 0, LP 7d APR 0.0%, up to 50x
+- [$QAV15 · BTC](https://ours.meme/en/m/0x88233092bc7f18b1d2bad6e42acd598e0b036666) ([Markdown sheet](https://ours.meme/m/0x88233092bc7f18b1d2bad6e42acd598e0b036666/llms.txt)): token contract 0x88233092bc7f18b1d2bad6e42acd598e0b036666, market contract 0xae60b089482d303cd072965fa76cf36202ff04e7, pool 1000 USDC, 24h volume 0, LP 7d APR 0.0%, holder 7d APR 177.0%, up to 50x
+- [$PYTEST · ETH](https://ours.meme/en/m/pytest-b01b8f1b43f6240cdd1a20764faae3e4d5752e08) ([Markdown sheet](https://ours.meme/m/pytest-b01b8f1b43f6240cdd1a20764faae3e4d5752e08/llms.txt)): token contract 0x2b9035117a002ad5923216795d30bf41363e6666, market contract 0xb01b8f1b43f6240cdd1a20764faae3e4d5752e08, pool 1000 USDC, 24h volume 0, LP 7d APR 0.0%, up to 50x
