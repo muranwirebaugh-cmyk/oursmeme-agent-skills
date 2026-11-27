@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "oursmeme": {
+      "url": "https://devapi.ours.meme/api/mcp"
+    },
+    "oursmeme-baw": {
+      "url": "https://devapi.ours.meme/api/baw/mcp"
+    }
+  }
+}
