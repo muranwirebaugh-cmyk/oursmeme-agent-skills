@@ -1,5 +1,9 @@
 # OursMeme Agent Skills & MCP Integration (`ours.meme`)
 
+[![Listed on mcpservers.org](https://mcpservers.org/badge.svg)](https://mcpservers.org/servers/muranwirebaugh-cmyk/oursmeme-agent-skills)
+[![Glama MCP Connector](https://img.shields.io/badge/Glama-TDQS%20Grade%20A-brightgreen)](https://glama.ai/mcp/connectors/meme.ours.devapi/ours-meme)
+[![Glama Binance Agentic Wallet MCP](https://img.shields.io/badge/Glama-BAW%2050%20Tools%20LIVE-blue)](https://glama.ai/mcp/connectors/meme.ours.devapi/ours-meme-binance-agentic-wallet-mcp)
+
 Official public AI Agent Skills (`SKILL.md`), integration guides (`agent.md` / `baw.md`), and LLM knowledge files (`llms.txt`) for **[OursMeme](https://ours.meme)** — the permissionless **0%-fee perpetual futures DEX** (BTC, ETH & 24/7 Gold XAU up to 50x leverage) and **meme token launchpad** on **BNB Chain**.
 
 - **Website**: https://ours.meme
@@ -8,7 +12,8 @@ Official public AI Agent Skills (`SKILL.md`), integration guides (`agent.md` / `
 - **Remote MCP Server (48 tools, Streamable HTTP)**: `https://devapi.ours.meme/api/mcp`
 - **Binance Agentic Wallet MCP Server (50 tools, Streamable HTTP)**: `https://devapi.ours.meme/api/baw/mcp`
 - **OpenAPI 3.1 Spec**: `https://devapi.ours.meme/api/agent/openapi.json`
-- **Glama Live Listing (TDQS Grade A)**: https://glama.ai/mcp/connectors/meme.ours.devapi/ours-meme
+- **Glama Live Listings**: [General 48-Tool MCP (TDQS Grade A)](https://glama.ai/mcp/connectors/meme.ours.devapi/ours-meme) · [Binance Agentic Wallet 50-Tool MCP](https://glama.ai/mcp/connectors/meme.ours.devapi/ours-meme-binance-agentic-wallet-mcp)
+- **mcpservers.org Listing**: https://mcpservers.org/servers/muranwirebaugh-cmyk/oursmeme-agent-skills
 - **Official MCP Bridge Package Repo**: https://github.com/muranwirebaugh-cmyk/ours-mcp
 - **X (Twitter)**: https://x.com/OursPerp
 
