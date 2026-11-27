@@ -1,0 +1,24 @@
+{
+  "name": "oursmeme",
+  "displayName": "OursMeme Perpetual DEX & Launchpad MCP",
+  "version": "1.0.0",
+  "description": "Permissionless 0-fee perp launchpad on BNB Chain where anyone can launch their own BTC/ETH/Gold perp market in minutes and route fees to holders/LPs/creators. Includes 48 general MCP tools, 50 Binance Agentic Wallet MCP tools, and 2 Agent Skills.",
+  "author": {
+    "name": "OursMeme",
+    "email": "oursmemeg@gmail.com",
+    "url": "https://ours.meme"
+  },
+  "homepage": "https://ours.meme/agent",
+  "repository": "https://github.com/muranwirebaugh-cmyk/oursmeme-agent-skills",
+  "license": "MIT",
+  "keywords": [
+    "defi",
+    "bnb-chain",
+    "perpetual-futures",
+    "mcp",
+    "binance-wallet",
+    "trading",
+    "crypto",
+    "launchpad"
+  ]
+}
