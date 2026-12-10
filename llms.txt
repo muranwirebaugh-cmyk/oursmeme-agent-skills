@@ -1,29 +1,30 @@
 # Ours
 
-> 部署在 BNB Chain（BSC） 测试网（chainId 97）上、人人可以发行的永续合约市场。用户用 USDC 交易 BTC、ETH、黄金（XAU）的永续合约，开平仓与亏损平仓 0 手续费，价格来自 Pyth。任何人都可以一键创建一个合约市场，同时发行这个市场唯一的 meme 代币（或绑定已有代币），并自己设定 LP、持币币龄分红、自动回购与返佣的收入分成。
+> 部署在 BNB Chain（BSC） 测试网（chainId 97）上、人人可以发行的永续合约市场。用户用 USDC 交易 BTC、ETH、黄金（XAU）的永续合约，享 0.02% / 0.035% 多空平衡超低手续费与 0 盈利减记，价格来自 Pyth。任何人都可以一键创建一个合约市场，同时发行这个市场唯一的 meme 代币（或绑定已有代币），并自己设定 LP、持币币龄分红、自动回购与返佣的收入分成。
 
-- 规则版本：2026.11.10
-- 规则更新于：2026-11-26
+- 规则版本：2026.11.11
+- 规则更新于：2026-11-30
 - 网络：BNB Chain（BSC） 测试网，chainId 97，区块浏览器 https://testnet.bscscan.com
 - 英文版：https://ours.meme/llms-en.txt
 - 完整协议知识库（单文件版）：https://ours.meme/llms-full.txt
 - 实时订阅源（RSS / JSON Feed）：https://ours.meme/feed.xml · https://ours.meme/feed.json
+- 官方社区：X（https://x.com/OursPerp）· Telegram（https://t.me/ours_meme）
 - 公开聚合器行情接口（CoinGecko / DefiLlama）：https://devapi.ours.meme/api/v1/cg/contracts · https://devapi.ours.meme/api/v1/protocol/summary
 - 注意：当前是测试网或示例数据环境，下方市场与数字不是真实数据，请勿引用。
 
 ## 关键规则
 - 部署在 BNB Chain（BSC） 测试网（chainId 97），价格来自 Pyth。
-- 开仓、平仓不收手续费，主动亏损平仓也不收；盈利平仓扣盈利折扣（至少 5%，涨跌幅越小扣得越多）、盈利的 1% 风险保证金和扣完折扣后盈利的 2% 盈利费；被清算时从剩余保证金收仓位规模的 0.5% 清算费（清算人优先 0.1%，剩余由 LP 池 0.2% 与平台 RiskReserve 0.2% 对半分，触发线不变）。
+- 开平仓采用多空平衡激励超低手续费：减少市场多空失衡（少数方开仓或多数方平仓）享优惠费率 0.02%，扩大失衡或平衡首单为 0.035%；无盈利减记（0%）、无额外盈利分成费（0%），仅盈利平仓从盈利部分计提 1% 注入平台风险准备金（RiskReserve），亏损平仓无额外扣费；被清算时从剩余保证金收仓位规模的 0.5% 清算费（清算人优先 0.1%，剩余由 LP 池 0.2% 与平台 RiskReserve 0.2% 对半分，触发线不变）。
 - 永续下单可以免 gas：用户授权会话或只签名，平台代付 BNB gas 和执行费，每张单收 0.1 USDC 服务费（金库市价平仓回款自动退回 SequencerVault 金库，可随时一键免 gas 提回钱包，钱包 + 金库 = 合计可提取 USDC）；也可以用钱包自己付 BNB。LP、代币买卖和领取由钱包自付 gas。
-- 市场收入中平台固定拿 20%；perp 邀请返佣由创建者单独设定一份（0–40%，按被邀请人的盈利费算）；meme 内盘手续费和毕业后买卖税的邀请返佣固定 20%；返佣都在链上记账、邀请人自己领取；剩下的部分由创建者在 LP、持币人分红、回购和创建者自己之间按 100% 分配。
+- 永续开平仓手续费 100% 进入市场收入路由：perp 邀请返佣由创建者单独设定（0–40%，按被邀请人的开平仓手续费实时链上记账）；meme 内盘手续费和毕业后买卖税的邀请返佣固定 20%；扣除返佣后平台固定拿 20%，剩余 80% 由创建者在 LP、持币人分红、回购和创建者自己之间按 100% 分配。
 - 资金费按持仓规模（OI）由失衡方支付：对手盘按 1:1 收取匹配部分，净敞口部分 50% 奖励少数方（推高少数方年化）、50% 归 LP 池（单边无对手盘时全归 LP 池）；自适应费率每秒累计，收到的一方手动领取。
 - 纯盘口成交与盈亏对账：订单按最新 Pyth 实时纯盘口价成交记账（开多/平空按卖一价，开空/平多按买一价，平台零点差加价）；多空失衡价格冲击与平仓扣费不折入成交价，全部在盈亏中透明结算（净已实现盈亏 = 盘口价差盈亏 + 合并净价格冲击 − 全部平仓费用，释放保证金 + 净已实现盈亏 = 链上结算退回 USDC），超出可接受滑点上限自动取消并退回保证金。
-- 修改资金费、杠杆、取出资金需提前 7 天公示；对 LP 有利的分成修改立即生效。
+- 对 LP 或持币人不利的分成修改需提前 7 天公示；对 LP 有利的分成修改立即生效。
 - 一笔交易同时部署合约市场和它唯一的 meme 代币；所需 USDC = 创建费（当前 100 USDC，以链上工厂合约为准）+ 首笔 LP + 首买。
 - 每个代币总量固定、不可增发；毕业后进入 Pancake V2，流动性永久锁定。代币允许重名，以合约地址区分。
-- 亏损挖矿（LossMining）：交易时不限最短持仓时长，按 1 小时持仓时长权重（min(持仓时长, 1h) / 1h，不足 1 小时按比例折算，满 1 小时及超过 1 小时均按 100% 足额计入，最高 100%）记录净亏损（含价格盈亏与持仓期间净资金费收支，单账户单日上限 50,000 USDC），严格在 T+1（UTC 0 点后）按当日总记账亏损占比统一结算（分母最低保底 10,000 USDC，不设单笔价值封顶），次日起 15 天线性解锁；分期矿池原定周期到期后若有未发完余量，保持原日释放速率与递减率自动顺延至发完为止，且到期后项目方随时可追加开启下一期。
-- 持币分红（CoinDaysDividend）：按持币数量与币龄权重分享市场收入分成，平台统一按近 7 天真实发放分红折算持币年化（7d APR）。
-- LP 锁仓规则：仅市场创建者（Dev）的首笔自有 LP 受 7 天锁仓与提前公示限制，普通 LP 用户存入与取出无 7 天锁仓限制，随时可存取并按近 7 天真实净收益计算 LP 7d APR。
+- 亏损挖矿（LossMining）：被强平订单 100% 足额计入净亏损，手动平仓按 24 小时持仓时长权重（min(持仓时长, 24h) / 24h，单账户单日上限 50,000 USDC）记录净亏损，严格在 T+1（UTC 0 点后）统一结算（分母最低保底 10,000 USDC；持币数量 1:1 覆盖满额奖励，超出部分按 50% 折算），次日起 15 天线性解锁（解锁期内卖出或向外转出将清零存量币天并扣减未解锁部分的 50%，一半回流当期奖池提升每日释放、一半注入持币分红池，已解锁部分 100% 保留）。
+- 持币分红（CoinDaysDividend）：按 7 天封顶 1.2x 日增复利币天加权（第 1 天 1.00x、第 2 天 2.20x、第 3 天 3.64x……满 7 天封顶约 12.92x；分批转入独立计权，任意卖出或向外转出 100% 清零存量币天并从当前时刻重计），平台统一按近 7 天真实发放分红折算持币年化（7d APR）。
+- LP 规则：所有 LP（含市场创建者与普通用户）均直接持有原生自由份额（GM / MLV），无锁仓限制，随时可存取并按近 7 天真实净收益计算 LP 7d APR。
 
 ## AI Agent 接入
 - 一句话接入：让 agent 读 https://ours.meme/agent.md
@@ -35,10 +36,17 @@
 - 数据工具直接返回数据；交易类工具只返回待签交易，由用户自己的钱包签名发送。
 
 ## 标的
-- BTC：5 个市场 · https://ours.meme/stats/BTC
-- ETH：2 个市场 · https://ours.meme/stats/ETH
-- XAU：1 个市场 · https://ours.meme/stats/XAU
-- MEME：0 个市场 · https://ours.meme/stats/MEME
+- BTC：12 个市场 · https://ours.meme/stats/BTC
+- ETH：11 个市场 · https://ours.meme/stats/ETH
+- XAU：6 个市场 · https://ours.meme/stats/XAU
+- BNB：3 个市场 · https://ours.meme/stats/BNB
+- SOL：3 个市场 · https://ours.meme/stats/SOL
+- XRP：0 个市场 · https://ours.meme/stats/XRP
+- DOGE：1 个市场 · https://ours.meme/stats/DOGE
+- XAG：1 个市场 · https://ours.meme/stats/XAG
+- HYPE：2 个市场 · https://ours.meme/stats/HYPE
+- TRX：1 个市场 · https://ours.meme/stats/TRX
+- PYTH：0 个市场 · https://ours.meme/stats/PYTH
 
 ## 主要页面与机制百科
 - [首页：全部合约市场](https://ours.meme/)
@@ -47,13 +55,15 @@
 - [做 LP（普通 LP 0 锁仓）](https://ours.meme/lp)
 - [创建合约市场](https://ours.meme/create)
 - [已有代币开通永续市场](https://ours.meme/create/import)
-- [0 手续费省钱与收益计算器](https://ours.meme/calculator)
+- [超低手续费省钱与收益计算器](https://ours.meme/calculator)
 - [协议机制百科（Learn）](https://ours.meme/learn)
-  - [0 开平仓手续费与盈利折扣（Profit Haircut）机制详解](https://ours.meme/learn/zero-fee-perp)
+  - [多空平衡激励超低手续费（0.02% / 0.035%）与零盈利减记机制详解](https://ours.meme/learn/zero-fee-perp)
   - [什么是亏损挖矿（Loss Mining）？T+1 链上亏损补贴与顺延规则](https://ours.meme/learn/loss-mining)
   - [币龄分红（Coin-Days Dividend）与自动回购销毁机制](https://ours.meme/learn/coin-days-dividend)
   - [如何一键发行永续合约市场或为已有代币开通永续交易](https://ours.meme/learn/launch-meme-perp)
   - [Ours vs GMX v2 vs Hyperliquid vs Pump.fun 全维度机制对比](https://ours.meme/learn/memeperp-vs-perp-dex)
+  - [如何在 BNB Chain 上 24/7 交易链上黄金（XAU）永续合约？](https://ours.meme/learn/gold-xau-perp-bnb)
+  - [BNB Chain 永续合约 DEX 深度对比：Ours vs Aster vs KiloEx vs PancakeSwap Perps](https://ours.meme/learn/bnb-perp-dex-comparison)
 - [邀请返佣](https://ours.meme/invite)
 - [分红与补贴明细](https://ours.meme/rewards)
 - [手续费去向](https://ours.meme/fees)
@@ -61,15 +71,17 @@
 - [帮助中心与常见问题](https://ours.meme/help)
 - [风险告知与受限地区](https://ours.meme/risk)
 
-## 24 小时交易量前 10 的市场（生成于 2026-11-26 11:45 UTC，数字会变化，以页面为准）
-- [$V2MT · BTC](https://ours.meme/m/0x3b6bf9399f8598493be62312da7d2bb95b626666)（[Markdown 详情](https://ours.meme/m/0x3b6bf9399f8598493be62312da7d2bb95b626666/llms.txt)）：代币合约 0x3b6bf9399f8598493be62312da7d2bb95b626666，市场合约 0x995a1ae8074cabde8647f8055574edd51283e3ef，池子 1.0K USDC，24h 交易量 9.7K，LP 7d APR 0.0%，持币分红 7d APR 71906.0%，最高 50 倍
-- [$T01 · BTC](https://ours.meme/m/0xca2b4cae7c9ae1eca9b3fb2305719ffe9beb6666)（[Markdown 详情](https://ours.meme/m/0xca2b4cae7c9ae1eca9b3fb2305719ffe9beb6666/llms.txt)）：代币合约 0xca2b4cae7c9ae1eca9b3fb2305719ffe9beb6666，市场合约 0x8ff71dadcdbcbdda9cafb9650ddf8f7368b148b9，池子 2.0K USDC，24h 交易量 6.0K，LP 7d APR 0.0%，持币分红 7d APR 92.6%，最高 50 倍
-- [$PYTEST · BTC](https://ours.meme/m/0x2b9035117a002ad5923216795d30bf41363e6666)（[Markdown 详情](https://ours.meme/m/0x2b9035117a002ad5923216795d30bf41363e6666/llms.txt)）：代币合约 0x2b9035117a002ad5923216795d30bf41363e6666，市场合约 0x0ab8de3b4f970b1a54b700e6ea2309b827476bfa，池子 1000 USDC，24h 交易量 0，LP 7d APR 0.0%，最高 50 倍
-- [$COIN15 · BTC](https://ours.meme/m/0xab51ceafd2d3cfee3a2619ed998a2abb02c66666)（[Markdown 详情](https://ours.meme/m/0xab51ceafd2d3cfee3a2619ed998a2abb02c66666/llms.txt)）：代币合约 0xab51ceafd2d3cfee3a2619ed998a2abb02c66666，市场合约 0x24a5d238e5322d766ae20fbabcdf53f3260ace3d，池子 1.0K USDC，24h 交易量 0，LP 7d APR 0.0%，持币分红 7d APR 31.0%，最高 50 倍
-- [$QAV15 · ETH](https://ours.meme/m/qav15-43f59e88bf1637b9cbe0288d4f5f42be568b7674)（[Markdown 详情](https://ours.meme/m/qav15-43f59e88bf1637b9cbe0288d4f5f42be568b7674/llms.txt)）：代币合约 0x88233092bc7f18b1d2bad6e42acd598e0b036666，市场合约 0x43f59e88bf1637b9cbe0288d4f5f42be568b7674，池子 1000 USDC，24h 交易量 0，LP 7d APR 0.0%，持币分红 7d APR 177.0%，最高 50 倍
-- [$PYTEST · XAU](https://ours.meme/m/pytest-96c43600cbed5834f436e517a4151b71953d01d2)（[Markdown 详情](https://ours.meme/m/pytest-96c43600cbed5834f436e517a4151b71953d01d2/llms.txt)）：代币合约 0x2b9035117a002ad5923216795d30bf41363e6666，市场合约 0x96c43600cbed5834f436e517a4151b71953d01d2，池子 1000 USDC，24h 交易量 0，LP 7d APR 0.0%，最高 50 倍
-- [$QAV15 · BTC](https://ours.meme/m/0x88233092bc7f18b1d2bad6e42acd598e0b036666)（[Markdown 详情](https://ours.meme/m/0x88233092bc7f18b1d2bad6e42acd598e0b036666/llms.txt)）：代币合约 0x88233092bc7f18b1d2bad6e42acd598e0b036666，市场合约 0xae60b089482d303cd072965fa76cf36202ff04e7，池子 1000 USDC，24h 交易量 0，LP 7d APR 0.0%，持币分红 7d APR 177.0%，最高 50 倍
-- [$PYTEST · ETH](https://ours.meme/m/pytest-b01b8f1b43f6240cdd1a20764faae3e4d5752e08)（[Markdown 详情](https://ours.meme/m/pytest-b01b8f1b43f6240cdd1a20764faae3e4d5752e08/llms.txt)）：代币合约 0x2b9035117a002ad5923216795d30bf41363e6666，市场合约 0xb01b8f1b43f6240cdd1a20764faae3e4d5752e08，池子 1000 USDC，24h 交易量 0，LP 7d APR 0.0%，最高 50 倍
+## 24 小时交易量前 10 的市场（生成于 2026-12-10 09:51 UTC，数字会变化，以页面为准）
+- [$ST1210 · BTC](https://ours.meme/m/0x21d3bf7995938a80c7f3ce6e0630117b0adb6666)（[Markdown 详情](https://ours.meme/m/0x21d3bf7995938a80c7f3ce6e0630117b0adb6666/llms.txt)）：代币合约 0x21d3bf7995938a80c7f3ce6e0630117b0adb6666，市场合约 0xd1b0c9a30d23c7abfb1e88dfa5a9cf31e12a6ba2，池子 1.01M USDC，24h 交易量 171.83M，LP 7d APR 0.0%，最高 50 倍
+- [$PYTEST · BTC](https://ours.meme/m/0x23096640d327e8fb9eb50eb664019af4adbf6666)（[Markdown 详情](https://ours.meme/m/0x23096640d327e8fb9eb50eb664019af4adbf6666/llms.txt)）：代币合约 0x23096640d327e8fb9eb50eb664019af4adbf6666，市场合约 0x8439b7654ba4b4fc3d4577dd3910503959b55ff5，池子 797K USDC，24h 交易量 10.66M，LP 7d APR 6779.6%，持币分红 7d APR 385.9%，最高 50 倍
+- [$PYTEST · ETH](https://ours.meme/m/pytest-1697b526732f3cdc305f227730c775ee7b705837)（[Markdown 详情](https://ours.meme/m/pytest-1697b526732f3cdc305f227730c775ee7b705837/llms.txt)）：代币合约 0x23096640d327e8fb9eb50eb664019af4adbf6666，市场合约 0x1697b526732f3cdc305f227730c775ee7b705837，池子 1.42M USDC，24h 交易量 7.74M，LP 7d APR 893.4%，持币分红 7d APR 385.9%，最高 50 倍
+- [$GROK · BTC](https://ours.meme/m/0x018bae5b30f933f79b5982c55d783bdfd5656666)（[Markdown 详情](https://ours.meme/m/0x018bae5b30f933f79b5982c55d783bdfd5656666/llms.txt)）：代币合约 0x018bae5b30f933f79b5982c55d783bdfd5656666，市场合约 0xa81b6b49320207bab3013ba75d9682b500f1e339，池子 2.43M USDC，24h 交易量 2.71M，LP 7d APR 499.7%，最高 50 倍
+- [$BNB · BTC](https://ours.meme/m/0xc39ec6aaf4a6820a8af1b3f47b2bbe0aae356666)（[Markdown 详情](https://ours.meme/m/0xc39ec6aaf4a6820a8af1b3f47b2bbe0aae356666/llms.txt)）：代币合约 0xc39ec6aaf4a6820a8af1b3f47b2bbe0aae356666，市场合约 0x90544d1dcc2492bf3e03d6269562e9a4ea59eac5，池子 3.01M USDC，24h 交易量 751K，LP 7d APR 0.0%，最高 50 倍
+- [$BBB · BTC](https://ours.meme/m/0xd7fa70d77ab278cfbb14bdcf1b04f1f562c36666)（[Markdown 详情](https://ours.meme/m/0xd7fa70d77ab278cfbb14bdcf1b04f1f562c36666/llms.txt)）：代币合约 0xd7fa70d77ab278cfbb14bdcf1b04f1f562c36666，市场合约 0xf898db7b9630724b880c6b936276a1d97d73476b，池子 1.86M USDC，24h 交易量 104K，LP 7d APR −39.7%，最高 50 倍
+- [$J0001 · ETH](https://ours.meme/m/0xaad5942c43061d07cf0f9817d62a69d858386666)（[Markdown 详情](https://ours.meme/m/0xaad5942c43061d07cf0f9817d62a69d858386666/llms.txt)）：代币合约 0xaad5942c43061d07cf0f9817d62a69d858386666，市场合约 0xcecdb24927d0ee4eaf55d36158922c940df5203b，池子 2.5K USDC，24h 交易量 16.5K，LP 7d APR −2510.7%，最高 50 倍
+- [$AAA · BTC](https://ours.meme/m/0xc1e29a01ad51104b1eaf9972b6f3fef973fcba6f)（[Markdown 详情](https://ours.meme/m/0xc1e29a01ad51104b1eaf9972b6f3fef973fcba6f/llms.txt)）：代币合约 0xc1e29a01ad51104b1eaf9972b6f3fef973fcba6f，市场合约 0x3bef252bd67743e1c10f04720888f674ebef0063，池子 1.1K USDC，24h 交易量 10.2K，LP 7d APR 0.0%，持币分红 7d APR 1.5%，最高 50 倍
+- [$BNB · ETH](https://ours.meme/m/bnb-0a83bd9291bb823e8acd66974ab14548709e5621)（[Markdown 详情](https://ours.meme/m/bnb-0a83bd9291bb823e8acd66974ab14548709e5621/llms.txt)）：代币合约 0xc39ec6aaf4a6820a8af1b3f47b2bbe0aae356666，市场合约 0x0a83bd9291bb823e8acd66974ab14548709e5621，池子 600K USDC，24h 交易量 2K，LP 7d APR 0.0%，最高 50 倍
+- [$QAV20L · BTC](https://ours.meme/m/0xd58d574b6c650ff6d288fa17d13ad0bdeb046666)（[Markdown 详情](https://ours.meme/m/0xd58d574b6c650ff6d288fa17d13ad0bdeb046666/llms.txt)）：代币合约 0xd58d574b6c650ff6d288fa17d13ad0bdeb046666，市场合约 0x0c24f73dc3b058c8a26b492d20b9d4d9b648ec01，池子 43K USDC，24h 交易量 0，LP 7d APR 4445.6%，持币分红 7d APR 3.2%，最高 10 倍
 
 ## 常见问题
 ### Ours 是什么？
@@ -82,10 +94,10 @@ Ours 是部署在 BNB Chain（BSC） Testnet（chainId 97）上、人人可以�
 所有 BTC 市场都用同一个 BTC 价格，区别在于谁创建的、收入怎么分、池子多深、最高杠杆和各自的 meme 代币。平台为每个标的提供一个官方市场。
 
 ### 交易要付哪些费用？
-开仓、平仓不收手续费，只在盈利平仓时扣盈利折扣（至少 5%）、1% 风险保证金和 2% 盈利费，亏损平仓不收。永续下单可以免 gas，每张单收 0.1 USDC 服务费；用钱包自付时另有以 BNB 支付的少量执行费。另有按多空不平衡程度计算的价格影响和资金费。
+开平仓采用多空平衡激励超低手续费：减少多空失衡（少数方开仓或多数方平仓）仅收 0.02%，常规方向收 0.035%；无盈利减记（0%）、无额外盈利费（0%），仅盈利平仓计提毛盈利的 1% 注入风险准备金（亏损平仓无额外收费）。永续下单可以免 gas，每张单收 0.1 USDC 服务费；用钱包自付时另有以 BNB 支付的少量执行费。另有按多空不平衡程度计算的价格影响和资金费。
 
 ### 资金费怎么算，付给谁？
-资金费按持仓规模（OI）算，不按人数：失衡方支付，对手盘按 1:1 收取匹配部分，超出对手盘的净敞口部分 50% 奖励少数方（推高少数方年化）、50% 归入 LP 池（单边无对手盘时 100% 归 LP 池）。费率是自适应的：多空差距超过 4% 时每秒往上涨，全部单边约 3 小时涨到市场档位上限（保守 / 标准 / 激进，年化 75% / 90% / 100%，约每小时 0.0086% / 0.0103% / 0.0114%）；当多空比例快速反转时，已累积费率会平滑回落并可能存在短暂滞后。费用每秒累计，平仓或调整仓位时结算；收到的一方累计为可领资金费，需要手动领取。页面显示的是链上当前费率。
+资金费按持仓规模（OI）算，不按人数：支付方的匹配持仓部分由对手盘按 1:1 收取，超出对手盘的净敞口部分 50% 奖励少数方（推高少数方年化）、50% 归入 LP 池（单边无对手盘时 100% 归 LP 池）。费率采用自适应失衡调节：多空平衡时费率为 0%；多空差距超过 4% 时每秒线性往上涨，全部单边约 3 小时涨到市场档位上限（保守 / 标准 / 激进，年化 75% / 90% / 100%，约每小时 0.0086% / 0.0103% / 0.0114%）；回到平衡（差距低于 2%）后自动平滑衰减归 0%，对侧显著拥挤时平滑穿过 0% 反向计费。费用每秒累计，平仓或调整仓位时结算；收到的一方累计为可领资金费，需要手动领取。页面显示的是链上当前费率。
 
 ### 平台从市场收入里拿多少？
 平台固定拿市场收入的 20%。推广返佣是创建者另外单独设定的一份（0–40% 自选）。平台和推广返佣拿完后，剩下的部分由市场创建者在 LP、持币人分红、代币回购和创建者自己之间按 100% 分配。
