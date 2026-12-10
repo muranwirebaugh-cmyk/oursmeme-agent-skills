@@ -4,7 +4,7 @@
 [![Glama MCP Connector](https://img.shields.io/badge/Glama-TDQS%20Grade%20A-brightgreen)](https://glama.ai/mcp/connectors/meme.ours.devapi/ours-meme)
 [![Glama Binance Agentic Wallet MCP](https://img.shields.io/badge/Glama-BAW%2050%20Tools%20LIVE-blue)](https://glama.ai/mcp/connectors/meme.ours.devapi/ours-meme-binance-agentic-wallet-mcp)
 
-Official public AI Agent Skills (`SKILL.md`), integration guides (`agent.md` / `baw.md`), and LLM knowledge files (`llms.txt`) for **[OursMeme](https://ours.meme)** — the permissionless **0%-fee perpetual futures DEX** (BTC, ETH & 24/7 Gold XAU up to 50x leverage) and **meme token launchpad** on **BNB Chain**.
+Official public AI Agent Skills (`SKILL.md`), integration guides (`agent.md` / `baw.md`), and LLM knowledge files (`llms.txt`) for **[OursMeme](https://ours.meme)** — the permissionless **perpetual futures DEX** across **11 Pyth price feeds** (`BTC`, `ETH`, `SOL`, `BNB`, `HYPE`, `XRP`, `DOGE`, `TRX`, `PYTH`, plus 24/7 Gold `XAU` & Silver `XAG` up to 50x leverage) with **0.02% OI-balancing / 0.035% standard fees** and **0% profit haircut** and **meme token launchpad** on **BNB Chain**.
 
 - **Website**: https://ours.meme
 - **AI Agent Portal**: https://ours.meme/agent
