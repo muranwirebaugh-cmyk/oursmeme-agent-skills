@@ -76,6 +76,18 @@ for (const s of result.steps) {
 }
 ```
 
+## 极速免签通道（推荐：0 BNB Gas · ~250ms 定序成交 · ours-mcp v1.1+）
+
+除了下面的纯链上 `SubaccountRouter` 模式外，本地桌面 / 服务器端 AI Agent 还可以挂载官方零依赖执行桥 `ours-mcp`（源码位于 `packages/ours-mcp`），通过链上 `TradingSessionRegistry` 实现 **0 BNB Gas、约 250ms 定序市价成交与免 Gas 止盈止损**：
+
+- **安全边界**：本机仅在 `~/.ours/session.json`（`0600` 权限）生成并保存一把 `TradingSession` 会话密钥（绝不接触主钱包私钥，MCP 响应绝不输出私钥）；合约层强制禁止提币、禁止代币转账、收款人锁定为用户本人或本账户 `SequencerVault`。
+- **一键接入与配对**：
+  1. 挂载本地执行桥：`claude mcp add -e OURS_MCP_URL=https://devapi.ours.meme/api/mcp oursmeme -- npx -y ours-mcp`
+  2. 调用 `ours_pair_start`（可设置单笔保证金上限 `maxMarginPerOrderUsdc`、最高杠杆 `maxLeverage`、每日额度 `dailyMarginCapUsdc` 等本地风控护栏），把返回的 `https://ours.meme/agent?pair=1&session=0x...` 链接发给用户。
+  3. 用户在浏览器连接钱包点一次「一键配对免签会话」（平台代付 BNB Gas 上链，可顺带存入 `SequencerVault` USDC 并绑定 `mpk_*` API Key）：同机浏览器会自动回传 `127.0.0.1` 完成配对；远程服务器可复制页面上的 `ours_pair_v1_...` 配对码传给 `ours_pair_complete`。
+  4. 配对完成后直接调用 `ours_open_position`、`ours_close_position`、`ours_set_tp_sl`、`ours_cancel_orders` 即可 0 Gas 自动交易；随时可用 `ours_set_guardrails({ paused: true })` 本地暂停，或在 `https://ours.meme/agent?kill=1` 一键链上吊销全部免签会话。
+- **配套 Chrome MV3 浏览器插件（`ours-extension`，源码位于 `packages/ours-extension`）**：支持在 X / DexScreener / GMGN / BscScan 自动识别代币合约唤起 50x 永续侧边栏、实时显示仓位浮盈图标徽章与 `≤5%` 强平原生通知，可在 `https://ours.meme/agent` 直接下载安装。
+
 ## agent 专用通道（自主交易）
 
 适合「帮我盯盘，跌破 9 万就平仓」「每天定投开一单」这类需要 agent 自己下单的场景。基于 Perp 原生子账户（SubaccountRouter），限制都写在合约里：
@@ -116,7 +128,7 @@ for (const s of res.data.steps) {
 
 - **get_rules**（平台规则）返回 OursMeme 的产品规则：手续费、资金费、LP、收入分配、meme 代币、分红、亏损挖矿、平台积分，以及使用这些工具的注意事项。第一次接入时先读一遍。
   参数：无参数
-- **get_overview**（平台总览）各标的（BTC / ETH / XAU 等）的汇总：当前价格（Hyperliquid 中间价，美元）、池子总规模、24 小时交易量、多头占比。
+- **get_overview**（平台总览）各标的（BTC / ETH / 24/7 XAU 连续黄金指数等）的汇总：当前价格（Pyth 实时报价中间价，美元）、池子总规模、24 小时交易量、多头占比。
   参数：无参数
 - **get_stats**（标的统计）某个标的在一段时间内的统计和按天序列：池子、交易量、新市场数、清算次数和规模、平台收入、交易者盈亏。
   参数：`under` (string)：标的代号，如 BTC / ETH / XAU；平台可以添加新标的；`range`? (24h | 7d | 30d，默认 "30d")
@@ -124,14 +136,14 @@ for (const s of res.data.steps) {
   参数：`under`? (string)：标的代号，如 BTC / ETH / XAU；平台可以添加新标的；`coinMargined`? (boolean，默认 false)：true 时查询 Meme 代币本位永续市场（以 Meme 代币自身作为保证金）；`sort`? (vol24h | pool | oi | lpApr | fees7d | tokenChg24h | ageDays，默认 "vol24h")；`order`? (desc | asc，默认 "desc")；`limit`? (integer，默认 30)；`officialOnly`? (boolean，默认 false)
 - **get_market**（市场详情）单个市场的完整数据，以及它的合约地址（市场、共享池 glv、锁仓金库、代币、底池、分配器、分红、挖矿）和当前链上买一 / 卖一价。
   参数：`market` (object)：市场：短链接 slug、市场合约地址、代币地址、代币代号，或标的代号如 BTC / ETH / XAU（表示该标的的官方市场）
-- **get_price**（实时价格）某市场（或标的）当前链上执行价来源：Hyperliquid 盘口买一、卖一和中间价（美元）。开多/平空按卖一成交，开空/平多按买一成交。
+- **get_price**（实时价格）某市场（或标的）当前链上实时执行价（主流与 24/7 XAU 连续黄金指数等来自 Pyth 实时报价，Meme 币本位来自链上 DEX TWAP 喂价）：买一、卖一和中间价（美元）。开多/平空按卖一成交，开空/平多按买一成交。
   参数：`market` (object)：市场：短链接 slug、市场合约地址、代币地址、代币代号，或标的代号如 BTC / ETH / XAU（表示该标的的官方市场）
 - **get_market_trades**（市场成交）某市场最近的合约成交（开平仓、清算、ADL），含方向、规模、价格、盈亏、手续费。
   参数：`market` (object)：市场：短链接 slug、市场合约地址、代币地址、代币代号，或标的代号如 BTC / ETH / XAU（表示该标的的官方市场）；`limit`? (integer，默认 50)
-- **get_candles**（代币 K 线）某市场 meme 代币的 K 线（来自链上内盘和 PancakeSwap V3 成交）。标的本身的行情请直接查 Hyperliquid 或 Pyth。
+- **get_candles**（代币 K 线）某市场 meme 代币的 K 线（来自链上内盘发射曲线和毕业后 PancakeSwap V2 成交）。标的本身（含 24/7 XAU 连续黄金指数）的实时报价请用 get_price 或直接查 Pyth。
   参数：`market` (object)：市场：短链接 slug、市场合约地址、代币地址、代币代号，或标的代号如 BTC / ETH / XAU（表示该标的的官方市场）；`interval`? (1m | 5m | 15m | 1h | 4h | 1d，默认 "1h")
 - **get_lp_history**（LP 历史）某市场 LP 份额净值、手续费收入、交易者盈亏的按天历史。
-  参数：`market` (object)：市场：短链接 slug、市场合约地址、代币地址、代币代号，或标的代号如 BTC / ETH / XAU（表示该标的的官方市场）；`days`? (integer，默认 30)
+  参数：`market` (object)：市场：短链接 slug、市场合约地址、代币地址、代币代号，或标的代号如 BTC / ETH / XAU（表示该标的的官方市场）；`days`? (integer，默认 30)：查询 LP 历史统计天数（1–3650，默认 30 天）
 - **list_creators**（创建者列表）市场创建者（dev）列表：名称、站点、钱包、创建的市场数。
   参数：无参数
 - **get_creator**（创建者详情）单个创建者的信息，可以传钱包地址或站点名。
@@ -162,7 +174,7 @@ for (const s of res.data.steps) {
   参数：`account` (object)：用户钱包地址（交易的签名人和收款人）
 - **get_creator_economics**（dev 收入统计）一个 dev（市场创建者）名下所有市场的累计收入、分给 LP / 持币人 / 回购的金额、dev 自己的收入、近 30 天每日收入，以及收入分配比例的修改记录。
   参数：`account` (object)：用户钱包地址（交易的签名人和收款人）
-- **get_account**（账户总览）一个钱包在平台上的全部状态：持仓（含强平价）、未成交委托（限价单、止盈止损，含订单 key）、可领取的资金费 / 分红 / 挖矿、USDC 和 BNB 余额。仅允许本人 API Key / JWT 或已链上授权的子账户查询。
+- **get_account**（账户总览）一个钱包在平台上的全部状态：持仓（含强平价）、未成交委托（限价单、止盈止损，含订单 key）、可领取的资金费 / 分红（含外部导入代币 Merkle 分红）/ 挖矿、USDC 和 BNB 余额。仅允许本人 API Key / JWT 或已链上授权的子账户查询。
   参数：`account` (object)：用户钱包地址（交易的签名人和收款人）
 - **get_account_trades**（账户成交）一个钱包的历史成交，可按市场筛选。仅允许本人 API Key / JWT 或已链上授权的子账户查询。
   参数：`account` (object)：用户钱包地址（交易的签名人和收款人）；`market`? (object)：市场：短链接 slug、市场合约地址、代币地址、代币代号，或标的代号如 BTC / ETH / XAU（表示该标的的官方市场）；`limit`? (integer，默认 50)
@@ -188,14 +200,14 @@ for (const s of res.data.steps) {
 - **build_set_tp_sl**（设置止盈止损）为已有仓位设置止盈和 / 或止损：同一笔交易里先撤掉该仓位原有的止盈止损，再按新价格挂单（仓位平掉时另一张自动撤）。
   参数：`account` (object)：用户钱包地址（交易的签名人和收款人）；`market` (object)：市场：短链接 slug、市场合约地址、代币地址、代币代号，或标的代号如 BTC / ETH / XAU（表示该标的的官方市场）；`side` (long | short)：long 做多，short 做空；`takeProfit`? (number)；`stopLoss`? (number)；`slippagePct`? (number，默认 0.3)：滑点百分数，默认 0.3（即 0.3%）；`agent`? (object)：agent 专用通道：填 agent 自己的钱包地址后，交易由 agent 用自己的私钥直接签名发送，不用用户逐笔确认（用户需先用 build_agent_authorize 授权这个地址）。不填则由用户钱包签名
 - **build_cancel_orders**（撤单）撤销未成交的委托（限价单、止盈止损，以及 status=expired 的过期市价单），一次可撤多张；保证金和剩余执行费退回钱包。订单 key 从 get_account 的 orders 获取。发送时按 step 里的 gasLimitHint 设 gas 上限。
-  参数：`account` (object)：用户钱包地址（交易的签名人和收款人）；`keys` (undefined[])；`agent`? (object)：agent 专用通道：填 agent 自己的钱包地址后，交易由 agent 用自己的私钥直接签名发送，不用用户逐笔确认（用户需先用 build_agent_authorize 授权这个地址）。不填则由用户钱包签名
+  参数：`account` (object)：用户钱包地址（交易的签名人和收款人）；`keys` (undefined[])：要撤销的订单 key 列表（0x 开头的 64 位十六进制，从 get_account 的 orders 获取）；`agent`? (object)：agent 专用通道：填 agent 自己的钱包地址后，交易由 agent 用自己的私钥直接签名发送，不用用户逐笔确认（用户需先用 build_agent_authorize 授权这个地址）。不填则由用户钱包签名
 - **build_agent_authorize**（授权 agent 交易）agent 专用通道：生成用户主钱包要签的授权交易，把 agent 的地址设为「只能交易、不能提币」的子账户。限定操作次数、有效天数（默认 3 天，最长 30 天）、可动用的精确 USDC 保证金上限，可选 gas 预算（合约每次按实际花费从用户 WBNB 报销给 agent）。签完后 agent 在开仓 / 平仓 / 止盈止损 / 撤单工具里带上 agent 参数，就能用自己的私钥直接下单。
   参数：`account` (object)：用户钱包地址（交易的签名人和收款人）；`agent` (object)：agent 自己的钱包地址（agent 本地生成的新私钥对应的地址，不要用用户主钱包）；`maxActions`? (integer，默认 100)：本次授权可用的操作次数（下单、改单、撤单各算一次；开仓带止盈止损算 3 次）；`days`? (number，默认 3)：有效天数（默认 3 天，最长 30 天），到期后自动失效；`usdcBudget` (number)：agent 最多能动用的 USDC 保证金（设为 Router 的精确 USDC 授权额度，与网页下单共用）；`gasBudgetBnb`? (number，默认 0.05)：gas 预算：包成 WBNB 授权给合约，每次操作后按实际花费报销给 agent；0 表示不报销，agent 自己出 gas；`topUpPerActionBnb`? (number，默认 0.01)：单次操作最多报销多少 BNB；`seedAgentBnb`? (number，默认 0.01)：agent 钱包 BNB 少于这个数时，顺带转给它这么多，用来发第一笔交易；0 表示不转
 - **build_agent_revoke**（撤销 agent 授权）agent 专用通道：生成用户主钱包要签的撤销交易，立即收回 agent 的交易权限（次数、到期、gas 报销一起清零）。可选同时把 USDC / WBNB 授权额度清零。
   参数：`account` (object)：用户钱包地址（交易的签名人和收款人）；`agent` (object)：要撤销的 agent 地址；`resetUsdcAllowance`? (boolean，默认 false)：同时把 USDC 授权清零（网页下单时会重新请求授权）；`resetGasBudget`? (boolean，默认 true)：同时把 WBNB gas 预算授权清零
-- **build_deposit_lp**（存入 LP）生成向某市场存入资产做 LP 的交易，最少得到份额按当前份额价扣 0.5% 计算。USDC 本位市场请传 usdc（启用 MLV 共享池时普通 LP 自动存入 MLV）；币本位市场（under=MEME）仅支持存入对应 Meme 代币，请传 tokens（传 usdc 会被直接拒绝，避免上链拒单白烧 Gas）。普通 LP 铸造自由份额（无锁仓限制）；市场创建者（dev）自动存入创作者锁仓合约（赎回固定 7 天冷静期）。
+- **build_deposit_lp**（存入 LP）生成向某市场存入资产做 LP 的交易，最少得到份额按当前份额价扣 0.5% 计算。USDC 本位市场请传 usdc（启用 MLV 共享池时自动存入 MLV）；币本位市场（under=MEME）请传 tokens。LP（含市场创建者 dev）默认铸造原生自由份额（无锁仓限制；仅启用旧版锁仓金库的市场自动走锁仓合约）。
   参数：`account` (object)：用户钱包地址（交易的签名人和收款人）；`market` (object)：市场：短链接 slug、市场合约地址、代币地址、代币代号，或标的代号如 BTC / ETH / XAU（表示该标的的官方市场）；`usdc`? (number)：USDC 本位市场存入多少 USDC（币本位市场不可传 usdc）；`tokens`? (number)：仅币本位市场（under=MEME）使用：存入多少枚对应 Meme 代币做 LP
-- **build_withdraw_lp**（取出 LP）生成取出 LP 份额换回底层资产（USDC 本位市场退回 USDC，币本位市场退回对应 Meme 代币）的交易；不填 shares 为全部取出。普通 LP 无锁仓限制即时赎回；市场创建者（dev）固定需先申请解锁满 7 天后再调用本工具领取赎回。
+- **build_withdraw_lp**（取出 LP）生成取出 LP 份额换回底层资产（USDC 本位市场退回 USDC，币本位市场退回对应 Meme 代币）的交易；不填 shares 为全部取出。LP（含无锁仓金库市场的创建者 dev）无锁仓限制即时赎回；仅启用旧版锁仓金库的市场需先申请解锁满 7 天后再领取赎回。
   参数：`account` (object)：用户钱包地址（交易的签名人和收款人）；`market` (object)：市场：短链接 slug、市场合约地址、代币地址、代币代号，或标的代号如 BTC / ETH / XAU（表示该标的的官方市场）；`shares`? (number)：取出多少份额；不填为全部
 - **build_buy_token**（买 meme 代币）生成用报价资产（通常是 USDC）买某市场 meme 代币的交易，最少得到数量按报价扣滑点。毕业前在内盘成交，毕业后自动走 PancakeSwap V2 路由。
   参数：`account` (object)：用户钱包地址（交易的签名人和收款人）；`market` (object)：市场：短链接 slug、市场合约地址、代币地址、代币代号，或标的代号如 BTC / ETH / XAU（表示该标的的官方市场）；`usdc` (number)：花多少报价资产（USDC 市场即 USDC）；`slippagePct`? (number，默认 1)
@@ -203,16 +215,16 @@ for (const s of res.data.steps) {
   参数：`account` (object)：用户钱包地址（交易的签名人和收款人）；`market` (object)：市场：短链接 slug、市场合约地址、代币地址、代币代号，或标的代号如 BTC / ETH / XAU（表示该标的的官方市场）；`tokens` (number)：卖出多少枚；`slippagePct`? (number，默认 1)
 - **build_site_setup**（开白标站 / 改站点设置）生成开白标站（或修改站点设置）的签名请求：不上链、不花 gas。用户钱包对返回的 sign.message 做 personal_sign，再把 request.body 里的 signature 换成签名结果，PUT 到 request.path（和 agent 工具同一个 API 前缀，例如 https://<api>/api/v1/site-owners/<地址>）。签名 5 分钟内有效。一个钱包一个站。
   参数：`account` (object)：用户钱包地址（交易的签名人和收款人）；`site`? (string)：站点名（子域名），小写字母数字和 -，3–31 位；第一次开站必填；`template`? (terminal | community | brand | minimal | single | yield)：首页模板：terminal 交易终端 / community Meme 社区 / brand 项目官网 / minimal 极简列表 / single 单币专区（只上架一个市场）/ yield LP 理财；`style`? (default | midnight | neon | paper | retro | mono)：配色：default / midnight / neon / paper / retro / mono；`name`? (string)：品牌名；`logo`? (string)；`markets`? (string[])：额外上架的市场 slug（自己的市场总会展示），用 list_markets 查；`seoTitle`? (string)；`seoDescription`? (string)；`features`? (object)：功能开关：perp 交易、token 代币、lp、info 详情、invite 邀请
-- **build_testnet_faucet**（领测试 USDC（仅测试网））测试网（chainId 97）专用：生成给自己铸造测试 USDC 的交易，默认 10,000。gas 用的 tBNB 去官方水龙头 https://www.bnbchain.org/en/testnet-faucet 领。主网不可用。
-  参数：`account` (object)：用户钱包地址（交易的签名人和收款人）；`usdc`? (number，默认 10000)：领多少测试 USDC
+- **build_testnet_faucet**（领测试 USDC（仅测试网））测试网（chainId 97）专用：生成给自己铸造测试 USDC 的交易，默认 10,000,000。gas 用的 tBNB 去官方水龙头 https://www.bnbchain.org/en/testnet-faucet 领。主网不可用。
+  参数：`account` (object)：用户钱包地址（交易的签名人和收款人）；`usdc`? (number，默认 10000000)：领多少测试 USDC
 - **build_claim**（领取收益）一次生成所有可领收益的交易：亏损挖矿代币、持币分红、推广返佣、dev 收入、资金费。不填 market 时扫描该钱包有收益的全部市场，只返回金额大于 0 的项。
   参数：`account` (object)：用户钱包地址（交易的签名人和收款人）；`market`? (object)：市场：短链接 slug、市场合约地址、代币地址、代币代号，或标的代号如 BTC / ETH / XAU（表示该标的的官方市场）；`kinds`? (mining | dividend | referral | dev | funding[])：只领这几类；不填为全部
 - **build_trigger_settlement**（触发结算）生成触发某市场收入结算的交易（任何人都可调用，付 gas）：collect 归集并分配，dividend 触发分红记账，buyback 触发回购销毁。
   参数：`account` (object)：用户钱包地址（交易的签名人和收款人）；`market` (object)：市场：短链接 slug、市场合约地址、代币地址、代币代号，或标的代号如 BTC / ETH / XAU（表示该标的的官方市场）；`action` (collect | dividend | buyback)
 - **build_launch_market**（创建市场）生成创建新合约市场（同时发行 meme 代币，先走内盘发射曲线，募满后迁移到 PancakeSwap V2）的交易，并在服务端自动关联保存市场资料。代币名称、代号、头像为必填项，横幅、一句话介绍、X、Telegram、Discord、官网为选填项；上链被索引后自动按确定性代币地址与创建者关联生效。参数范围先用 get_launch_params 查询。
-  参数：`account` (object)：创建者钱包（dev）；`under` (string)：标的代号，如 BTC / ETH / XAU；平台可以添加新标的；`name` (string)：必填：代币名称（1–24 字符，UTF-8 字节数 ≤ 64，约 21 个汉字以内）；`symbol` (string)：必填：代币代号（1–10 位字母或数字，自动转大写）；`logo` (string)：必填：头像图片地址（https://、ipfs:// 或 /api/v1/media/...，建议 400×400，PNG/JPG/WebP/GIF）；`banner`? (string)：选填：横幅图片地址（https://、ipfs:// 或 /api/v1/media/...，建议 1500×300，PNG/JPG/WebP/GIF）；`description`? (string)：选填：一句话介绍（最多 280 字符）；`twitter`? (string)：选填：X 链接或 @账号（如 @pepe 或 https://x.com/pepe）；`telegram`? (string)：选填：Telegram 链接或 @频道名（如 @pepechat 或 https://t.me/pepechat）；`discord`? (string)：选填：Discord 邀请链接或邀请码（如 https://discord.gg/xxx）；`website`? (string)：选填：项目官网链接或域名（如 https://example.com）；`maxLeverage` (integer)：最大杠杆（10–50）；`lpUsdc` (number)：首笔 LP 存入 USDC；`quoteAsset`? (USDC | RWA | BNB，默认 "USDC")：代币的报价资产；BNB 为原生币；`devBuy`? (number，默认 0)：dev 首买金额（报价资产计），0 为不买；`miningPct`? (number，默认 0)：首买代币中转入亏损挖矿储备的百分比；`taxPct`? (object，默认 1)：毕业后代币买卖、转账税 %；`fundingTier`? (object，默认 1)：资金费档位：0 保守 / 1 标准 / 2 激进；`weights`? (object，默认 {"lp":60,"dividend":20,"buyback":10,"creator":10})：perp 交易费：平台拿走 20% 之后的分配权重，合计 100，lp 至少 50 且最大；`memeWeights`? (object，默认 {"lp":30,"dividend":30,"buyback":20,"creator":20})：meme 手续费：平台拿走 20% 之后的分配权重，合计 100，lp 至少 30
+  参数：`account` (object)：创建者钱包（dev）；`under` (string)：标的代号，如 BTC / ETH / XAU；平台可以添加新标的；`name` (string)：必填：代币名称（1–24 字符，UTF-8 字节数 ≤ 64，约 21 个汉字以内）；`symbol` (string)：必填：代币代号（1–10 位字母或数字，自动转大写）；`logo` (string)：必填：头像图片地址（https://、ipfs:// 或 /api/v1/media/...，建议 400×400，PNG/JPG/WebP/GIF）；`banner`? (string)：选填：横幅图片地址（https://、ipfs:// 或 /api/v1/media/...，建议 1500×300，PNG/JPG/WebP/GIF）；`description`? (string)：选填：一句话介绍（最多 280 字符）；`twitter`? (string)：选填：X 链接或 @账号（如 @pepe 或 https://x.com/pepe）；`telegram`? (string)：选填：Telegram 链接或 @频道名（如 @pepechat 或 https://t.me/pepechat）；`discord`? (string)：选填：Discord 邀请链接或邀请码（如 https://discord.gg/xxx）；`website`? (string)：选填：项目官网链接或域名（如 https://example.com）；`maxLeverage` (integer)：最大杠杆（2–50）；`lpUsdc` (number)：首笔 LP 存入 USDC；`quoteAsset`? (USDC | BNB，默认 "USDC")：代币的报价资产；BNB 为原生币；`devBuy`? (number，默认 0)：dev 首买金额（报价资产计），0 为不买；`miningPct`? (number，默认 0)：首买代币中转入亏损挖矿储备的百分比；`taxPct`? (object，默认 1)：毕业后代币买卖、转账税 %；`fundingTier`? (object，默认 1)：资金费档位：0 保守 / 1 标准 / 2 激进；`weights`? (object，默认 {"lp":60,"dividend":20,"buyback":10,"creator":10})：perp 交易费：平台拿走 20% 之后的分配权重，合计 100，lp 至少 50 且最大；`memeWeights`? (object，默认 {"lp":30,"dividend":30,"buyback":20,"creator":20})：meme 手续费：平台拿走 20% 之后的分配权重，合计 100，lp 至少 30
 - **build_attach_market**（基于已有代币创建市场）基于已存在的平台 Meme 代币合约创建新的永续合约市场：若调用者为原代币控制者则作为项目子市场共享原策略，若为第三方用户则自动创建完全隔离的独立永续市场（独立 GM 池、独立 LP/创建者分成与可选独立亏损挖矿池，不关联原项目分红/回购）。
-  参数：`account` (object)：市场创建者钱包；`token` (object)：已存在的 Meme 代币合约地址；`under` (string)：标的代号，如 BTC / ETH / XAU；平台可以添加新标的；`maxLeverage` (integer)：最大杠杆（10–50）；`lpUsdc` (number)：首笔 LP 存入 USDC；`fundingTier`? (object，默认 1)：资金费档位：0 保守 / 1 标准 / 2 激进；`lpPct`? (number，默认 70)：第三方独立市场：平台扣 20% 后分配给本池 LP 的比例 %（20–100，其余归本市场创建者）；`refPct`? (number，默认 10)：永续邀请返佣比例 %（0–40）；`miningTokens`? (number，默认 0)：注入亏损挖矿池的代币数量（0 表示不开矿池或沿用原项目共享矿池）；`miningDays`? (integer，默认 90)：挖矿释放总天数（miningTokens > 0 时生效）；`miningDecayBps`? (integer，默认 0)：每月递减万分比（0 为匀速释放）
+  参数：`account` (object)：市场创建者钱包；`token` (object)：已存在的 Meme 代币合约地址；`under` (string)：标的代号，如 BTC / ETH / XAU；平台可以添加新标的；`maxLeverage` (integer)：最大杠杆（2–50）；`lpUsdc` (number)：首笔 LP 存入 USDC；`fundingTier`? (object，默认 1)：资金费档位：0 保守 / 1 标准 / 2 激进；`lpPct`? (number，默认 70)：第三方独立市场：平台扣 20% 后分配给本池 LP 的比例 %（20–100，其余归本市场创建者）；`refPct`? (number，默认 10)：永续邀请返佣比例 %（0–40）；`miningTokens`? (number，默认 0)：注入亏损挖矿池的代币数量（0 表示不开矿池或沿用原项目共享矿池）；`miningDays`? (integer，默认 90)：挖矿释放总天数（miningTokens > 0 时生效）；`miningDecayBps`? (integer，默认 0)：每月递减万分比（0 为匀速释放）
 
 ## 常见一句话
 
